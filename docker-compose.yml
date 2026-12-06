@@ -1,0 +1,21 @@
+services:
+  payment:
+    build: .
+    command: uvicorn payment_service:app --host 0.0.0.0 --port 8001
+    ports: ["8001:8001"]
+
+  order:
+    build: .
+    environment:
+      PAYMENT_URL: http://payment:8001
+    ports: ["8000:8000"]
+    depends_on: [payment]
+
+  # Optional: `docker compose --profile monitoring up` adds Prometheus on :9090
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: [monitoring]
+    volumes:
+      - ./examples/fastapi-demo/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [order]
